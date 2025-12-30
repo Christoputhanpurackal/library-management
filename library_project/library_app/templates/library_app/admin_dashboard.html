@@ -1,0 +1,110 @@
+{% extends 'library_app/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Admin Dashboard</h2>
+<a href="{% url 'fine_settings' %}">Fine Settings</a>
+
+<div class="row">
+
+    <!-- TOTAL BOOKS -->
+    <div class="col-md-3">
+        <div class="card text-bg-primary mb-3">
+            <div class="card-body">
+                <h5>Total Books</h5>
+                <h3>{{ total_books }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- ISSUED BOOKS -->
+    <div class="col-md-3">
+        <div class="card text-bg-warning mb-3">
+            <div class="card-body">
+                <h5>Issued Books</h5>
+                <h3>{{ issued_books }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- OVERDUE BOOKS -->
+    <div class="col-md-3">
+        <div class="card text-bg-danger mb-3">
+            <div class="card-body">
+                <h5>Overdue Books</h5>
+                <h3>{{ overdue_books }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOTAL USERS -->
+    <div class="col-md-3">
+        <div class="card text-bg-success mb-3">
+            <div class="card-body">
+                <h5>Total Users</h5>
+                <h3>{{ total_users }}</h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<hr>
+
+<h4>📊 Monthly Books Issued</h4>
+
+<div class="card p-3 mb-4">
+    <canvas id="monthlyChart" height="100"></canvas>
+</div>
+
+<hr>
+
+<h4>Quick Actions</h4>
+
+<div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'add_book' %}" class="btn btn-primary">Add Book</a>
+    <a href="{% url 'books_list' %}" class="btn btn-secondary">Manage Books</a>
+    <a href="{% url 'fine_settings' %}" class="btn btn-warning">Fine Settings</a>
+    <a href="{% url 'reports' %}" class="btn btn-dark">View Reports</a>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ months|json_script:"months-data" }}
+{{ counts|json_script:"counts-data" }}
+
+<script>
+    const months = JSON.parse(
+        document.getElementById('months-data').textContent
+    );
+    const counts = JSON.parse(
+        document.getElementById('counts-data').textContent
+    );
+
+    const ctx = document.getElementById('monthlyChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Books Issued',
+                data: counts,
+                backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+
+
+{% endblock %}
